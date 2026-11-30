@@ -48,6 +48,8 @@ imagens/            fotos e figuras (sempre com crédito e licença)
 | Âmbar | `#E9B44C` | o ponto do símbolo e detalhes |
 | Papel | `#F3F1EA` | fundo de leitura |
 
+**Mapa da página inicial** (`imagens/mapa-roraima-digital.svg`): o contorno oficial de Roraima (IBGE, API de Malhas) preenchido por linhas concêntricas, como uma impressão digital, com um ponto âmbar em cada um dos 15 municípios. É gerado a partir de dados públicos, sem imagem de banco nem IA.
+
 Fontes: **Fraunces** (nome, títulos e nomes científicos), **IBM Plex Sans** (texto) e **IBM Plex Mono** (rótulos em caixa alta, como "Roraima · banco científico").
 
 ## Como alimentar a base
