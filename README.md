@@ -28,6 +28,28 @@ imagens/            fotos e figuras (sempre com crédito e licença)
 - Página **Contribuir** com guia, dicionário de dados e lista automática de pendências (sem DOI, sem grau, sem foto etc.).
 - Modo claro e escuro, navegação por teclado, respeito a movimento reduzido.
 
+## Identidade visual
+
+**Símbolo: Digital-folha.** Uma folha desenhada com linhas de impressão digital, como o mapa de Roraima da página inicial. O ponto âmbar no centro representa o dado.
+
+| Arquivo (`imagens/marca/`) | Uso |
+|---|---|
+| `simbolo-verde-folha.svg` | símbolo sobre fundo escuro |
+| `simbolo-verde-mata.svg` | símbolo sobre fundo claro |
+| `logo-horizontal-escuro.png` / `logo-horizontal-claro.png` | símbolo + nome, para apresentações e documentos |
+| `favicon.svg`, `icone-180.png`, `icone-512.png` | ícone da aba, do celular e de perfil |
+| `../compartilhar.jpg` | prévia quando o link é compartilhado |
+
+| Cor | Hex | Uso |
+|---|---|---|
+| Mata noturna | `#0A1C17` | fundos escuros, cabeçalho, rodapé |
+| Verde-folha | `#A6D86B` | destaques e ações sobre o escuro |
+| Verde-mata | `#1F5A3A` | símbolo e ações sobre o claro |
+| Âmbar | `#E9B44C` | o ponto do símbolo e detalhes |
+| Papel | `#F3F1EA` | fundo de leitura |
+
+Fontes: **Fraunces** (nome, títulos e nomes científicos), **IBM Plex Sans** (texto) e **IBM Plex Mono** (rótulos em caixa alta, como "Roraima · banco científico").
+
 ## Como alimentar a base
 
 1. Edite as três tabelas da pasta `dados` (ou uma planilha Google com três abas de mesmo nome).
