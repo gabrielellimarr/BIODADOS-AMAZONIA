@@ -132,20 +132,21 @@ function montar(esp, mol, reg){
 /* ---------- pequenos componentes ---------- */
 const selo = g => `<span class="grau grau-${g}" title="${es(GRAUS[g].txt)}">${g === '0' ? 'Não classificado' : `<b>${g}</b> ${GRAUS[g].txt.split(',')[0]}`}</span>`;
 const miniatura = e => e.foto
-  ? `<img class="miniatura" src="${es(e.foto)}" alt="" loading="lazy">`
-  : `<span class="monograma" aria-hidden="true">${es(e.nome_cientifico.split(' ').map(p => p[0]).join('').slice(0,2))}</span>`;
+  ? `<img src="${es(e.foto)}" alt="" loading="lazy">`
+  : `<span class="monograma" aria-hidden="true">${es(e.nome_cientifico.split(' ').map(p => p[0]).join('').slice(0,2))}<small>foto em breve</small></span>`;
 const nRegistros = n => n === 1 ? '1 registro' : `${n} registros`;
 const nEspecies = n => n === 1 ? '1 espécie' : `${n} espécies`;
 const linkDOI = d => { d = String(d || '').replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').trim(); return d ? `<a href="https://doi.org/${es(d)}" target="_blank" rel="noopener">doi:${es(d)}</a>` : ''; };
 
-function linhaIndice(e, extra = ''){
+function linhaIndice(e, extra = '', i = 0){
   const n = e.reg.length;
   const meta = [e.nome_popular, e.familia].filter(Boolean).map(es);
-  return `<li data-q="${es(sem([e.nome_cientifico, e.nome_popular, e.outros_nomes, e.familia, ...e.reg.map(r => r.molecula + ' ' + r.atividade)].join(' ')))}">
-    <a href="#especie/${es(e.id)}">${miniatura(e)}
-      <span><span class="nome bin">${es(e.nome_cientifico)}</span>${e.autoria ? `<span class="aut">${es(e.autoria)}</span>` : ''}
-        <span class="meta">${meta.map(m => `<span>${m}</span>`).join('') || '<span>Nome popular não informado</span>'}${extra}</span></span>
-      <span class="lado"><span>${nRegistros(n)}</span>${selo(e.grauMax)}</span>
+  return `<li style="--i:${i}" data-q="${es(sem([e.nome_cientifico, e.nome_popular, e.outros_nomes, e.familia, ...e.reg.map(r => r.molecula + ' ' + r.atividade)].join(' ')))}">
+    <a class="cartao" href="#especie/${es(e.id)}">
+      <span class="cartao-img">${miniatura(e)}${selo(e.grauMax)}</span>
+      <span class="cartao-corpo"><span class="nome bin">${es(e.nome_cientifico)}</span>${e.autoria ? `<span class="aut">${es(e.autoria)}</span>` : ''}
+        <span class="meta">${meta.map(m => `<span>${m}</span>`).join('') || '<span>Nome popular não informado</span>'}${extra}</span>
+        <span class="pe"><span>${nRegistros(n)}</span><span class="seta" aria-hidden="true">→</span></span></span>
     </a></li>`;
 }
 
@@ -180,15 +181,25 @@ function rota(){
 function mostrarSecoes(){
   const c = k => E.filter(e => e.tipo === k).length;
   const ativ = new Set(R.map(r => r.atividade)).size;
+  const ic = {
+    animais:'<path d="M4 17c3 0 3-4 6-4s3 4 6 4 3-4 4-4"/><path d="M17 9c1.5-1 3-1 3-1s-.5 2-2 3"/><circle cx="18.5" cy="8.5" r=".6" fill="currentColor"/><path d="M4 12c3 0 3-4 6-4s3 4 6 4"/>',
+    plantas:'<path d="M12 21V10"/><path d="M12 14c-4 0-7-3-7-8 4 0 7 3 7 8z"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7z"/>',
+    fungos:'<path d="M4 12a8 7 0 0 1 16 0z"/><path d="M10 12v6a2 2 0 0 0 4 0v-6"/><circle cx="9" cy="8.5" r=".8" fill="currentColor"/><circle cx="14.5" cy="7.5" r=".8" fill="currentColor"/>',
+    usos:'<path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/>',
+    conexao:'<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8.5M18 8l-5 8.5"/>',
+    contribuir:'<path d="M12 5v14M5 12h14"/>'
+  };
   const itens = [
-    ['#animais', 'Animais peçonhentos', nEspecies(c('animais')), 'Serpentes e outros animais, com as moléculas da peçonha.'],
-    ['#plantas', 'Plantas medicinais', nEspecies(c('plantas')), 'Espécies e compostos bioativos descritos.'],
-    ['#fungos', 'Fungos', nEspecies(c('fungos')), 'Fungos de interesse medicinal e toxicológico.'],
-    ['#usos', 'Usos', ativ === 1 ? '1 atividade' : `${ativ} atividades`, 'Atividades biológicas e as espécies em que foram descritas.'],
-    ['#conexao', 'Conexão', nRegistros(R.length), 'O caminho de cada espécie até a molécula, a classe e a atividade.'],
-    ['#contribuir', 'Contribuir', 'para a equipe', 'Como alimentar a base, dicionário de dados e pendências.']
+    ['animais', 'Animais peçonhentos', nEspecies(c('animais')), 'Serpentes e outros animais, com as moléculas da peçonha.', 1],
+    ['plantas', 'Plantas medicinais', nEspecies(c('plantas')), 'Espécies e compostos bioativos descritos.', 1],
+    ['fungos', 'Fungos', nEspecies(c('fungos')), 'Fungos de interesse medicinal e toxicológico.', 1],
+    ['usos', 'Usos', ativ === 1 ? '1 atividade' : `${ativ} atividades`, 'Atividades biológicas e as espécies em que foram descritas.'],
+    ['conexao', 'Conexão', nRegistros(R.length), 'O caminho de cada espécie até a molécula, a classe e a atividade.'],
+    ['contribuir', 'Contribuir', 'para a equipe', 'Como alimentar a base, dicionário de dados e pendências.']
   ];
-  $('#secoes').innerHTML = itens.map(([h, t, n, d]) => `<a href="${h}"><h3>${t}<span>${n}</span></h3><p>${d}</p></a>`).join('');
+  $('#secoes').innerHTML = itens.map(([h, t, n, d, forte]) => `<a href="#${h}"${forte ? ' class="forte"' : ''}><span class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[h]}</svg></span><span class="ir" aria-hidden="true">→</span><h3>${t}</h3><span class="num">${n}</span><p>${d}</p></a>`).join('');
+  const mols = new Set(R.map(r => r.molecula).filter(Boolean)).size;
+  $('#numeros-heroi').innerHTML = [[E.length, 'espécies'], [mols, 'moléculas'], [ativ, 'atividades'], [15, 'municípios']].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('');
 }
 
 let mapa = null, camada = null, selMun = null, feicoes = {}, censo = {}, MALHA = null;
@@ -265,10 +276,14 @@ function painel(){
    ===================================================================== */
 function mostrarLista(k){
   const G = GRUPOS[k], L_ = E.filter(e => e.tipo === k);
-  $('#lista').innerHTML = `<div class="cab-visao"><h1>${G.rot}</h1><p class="leve">${G.intro}</p></div>
+  const regs = L_.flatMap(e => e.reg), fotoFundo = (L_.find(e => e.foto) || {}).foto;
+  const cont = (n, t) => `<div><b>${n}</b><span>${t}</span></div>`;
+  $('#lista').innerHTML = `<div class="cab-visao">${fotoFundo ? `<div class="fundo-foto" style="background-image:url('${es(fotoFundo)}')"></div>` : ''}
+    <span class="sobre">${G.rot.split(' ')[0] === 'Fungos' ? 'Reino Fungi' : G.rot.startsWith('Animais') ? 'Reino Animalia' : 'Reino Plantae'}</span><h1>${G.rot}</h1><p class="leve">${G.intro}</p>
+    ${L_.length ? `<div class="contagens">${cont(L_.length, L_.length === 1 ? 'espécie' : 'espécies')}${cont(new Set(L_.map(e => e.familia).filter(Boolean)).size, 'famílias')}${cont(new Set(regs.map(r => r.molecula).filter(Boolean)).size, 'moléculas')}${cont(regs.length, regs.length === 1 ? 'registro' : 'registros')}</div>` : ''}</div>
     ${L_.length ? `<div class="filtro"><label class="sr" for="f-lista">Filtrar</label><input id="f-lista" type="search" placeholder="Filtrar por nome, família, molécula…" autocomplete="off"><span class="cont" id="cont-lista">${nEspecies(L_.length)}</span>
-      <button class="botao" type="button" data-baixar="${k}">Baixar registros (CSV)</button></div>
-      <ol class="indice" id="ind-lista">${L_.map(e => linhaIndice(e)).join('')}</ol>`
+      <button class="botao" type="button" data-baixar="${k}">↓ Baixar registros (CSV)</button></div>
+      <ol class="indice" id="ind-lista">${L_.map((e, i) => linhaIndice(e, '', i)).join('')}</ol>`
     : `<div class="vazio-box"><h3>Nenhuma espécie cadastrada ainda</h3><p>Esta seção está pronta para receber registros. Para incluir ${G.rot.toLowerCase()}, adicione as espécies em <span class="cod">especies.csv</span> com o grupo “${G.sing}”. A ausência de registros na base não indica ausência dessas espécies na região.</p><a class="botao" href="#contribuir">Ver como contribuir</a></div>`}`;
   const f = $('#f-lista');
   if (f) f.oninput = () => { const q = sem(f.value).trim(); let n = 0;
@@ -290,6 +305,7 @@ function mostrarEspecie(id){
   const regMun = e.reg.filter(r => r.municipio_ibge);
 
   alvo.innerHTML = `
+  <div class="palco-ficha">${e.foto ? `<div class="fundo-foto" style="background-image:url('${es(e.foto)}')"></div>` : ''}
   <nav class="migalha" aria-label="Você está em"><a href="#${e.tipo}">${G.rot}</a></nav>
   <div class="ficha">
     ${e.foto ? `<figure class="foto"><img src="${es(e.foto)}" alt="Fotografia de ${es(e.nome_cientifico)}"><figcaption>Foto: ${es(e.foto_credito || 'crédito a registrar')}${e.foto_licenca ? `. Licença: ${es(e.foto_licenca)}` : ''}</figcaption></figure>`
@@ -313,9 +329,10 @@ function mostrarEspecie(id){
       <div class="acoes">
         <button class="botao prim" type="button" data-citar="${es(e.id)}">Como citar</button>
         <button class="botao" type="button" data-baixar="esp:${es(e.id)}">Baixar registros (CSV)</button>
-        <a class="botao" id="lk-gbif" href="https://www.gbif.org/search?q=${encodeURIComponent(e.nome_cientifico)}" target="_blank" rel="noopener">Ver no GBIF</a>
+        <a class="botao" id="lk-gbif" href="https://www.gbif.org/search?q=${encodeURIComponent(e.nome_cientifico)}" target="_blank" rel="noopener">Ver no GBIF ↗</a>
       </div>
     </div>
+  </div>
   </div>
 
   ${e.descricao || nomes.length || subs.length || taxo.length ? `<section class="bloco"><header><h2>Descrição</h2></header><div class="texto-longo">
@@ -486,7 +503,7 @@ function mostrarUsos(sel){
   $('#chips-usos').innerHTML = ord.map(([k, a]) => `<a href="#usos/${k}"${k === sel ? ' aria-current="true"' : ''}>${es(a.nome)}<span>${a.regs.length}</span></a>`).join('');
   const a = ativ[sel];
   $('#res-usos').innerHTML = !a ? '' : `<h2 style="margin-bottom:.6rem">${es(a.nome.charAt(0).toUpperCase() + a.nome.slice(1))}</h2>
-    <ol class="indice">${[...new Set(a.regs.map(r => r.esp))].map(e => linhaIndice(e, a.regs.filter(r => r.esp === e).map(r => `<span>${es(r.molecula)}</span>`).join(''))).join('')}</ol>`;
+    <ol class="indice">${[...new Set(a.regs.map(r => r.esp))].map((e, i) => linhaIndice(e, a.regs.filter(r => r.esp === e).map(r => `<span>${es(r.molecula)}</span>`).join(''), i)).join('')}</ol>`;
 }
 
 /* =====================================================================
@@ -636,7 +653,7 @@ function mostrarContribuir(){
   const origem = Object.values(ORIGEM).every(o => o === 'arquivo') ? 'Os dados vêm das tabelas configuradas em <span class="cod">app.js</span>.'
     : 'Os dados exibidos vêm da cópia embutida no <span class="cod">index.html</span>, porque as tabelas configuradas não puderam ser lidas. Isso é normal ao abrir o arquivo direto do computador. No GitHub Pages, os arquivos da pasta <span class="cod">dados</span> são lidos automaticamente.';
   $('#contribuir').innerHTML = `
-  <div class="cab-visao"><h1>Contribuir com a base</h1><p class="leve">Guia para a equipe científica: como inserir dados, o que cada campo significa e o que ainda falta revisar.</p></div>
+  <div class="cab-visao"><span class="sobre">Para a equipe</span><h1>Contribuir com a base</h1><p class="leve">Guia para a equipe científica: como inserir dados, o que cada campo significa e o que ainda falta revisar.</p></div>
 
   <section class="bloco"><header><h2>Como alimentar</h2></header><div>
     <ol class="passos">
@@ -688,7 +705,7 @@ function citacao(e){
 }
 function mostrarAutoria(){
   $('#autoria').innerHTML = `
-  <div class="cab-visao"><h1>Autoria</h1><p class="leve">Equipe, instituição, forma de citação e fontes de dados.</p></div>
+  <div class="cab-visao"><span class="sobre">Sobre o projeto</span><h1>Autoria</h1><p class="leve">Equipe, instituição, forma de citação e fontes de dados.</p></div>
   <section class="bloco"><header><h2>Equipe</h2></header><div><p class="aviso-dado">A preencher: coordenação, pesquisadores, bolsistas e colaboradores, com vínculo institucional e ORCID.</p></div></section>
   <section class="bloco"><header><h2>Instituição</h2></header><div><p class="aviso-dado">A preencher: instituição responsável, programa ou laboratório e financiamento.</p></div></section>
   <section class="bloco"><header><h2>Como citar a base</h2></header><div><div class="cita">${citacao(null)}</div>
